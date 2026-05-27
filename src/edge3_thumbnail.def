@@ -1,0 +1,4 @@
+LIBRARY Edge3Thumbnail
+EXPORTS
+    DllCanUnloadNow
+    DllGetClassObject

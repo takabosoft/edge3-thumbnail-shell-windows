@@ -1,0 +1,6 @@
+[submodule "external/stb"]
+	path = external/stb
+	url = https://github.com/nothings/stb
+[submodule "external/edge3-thumbnail-cpp"]
+	path = external/edge3-thumbnail-cpp
+	url = https://github.com/takabosoft/edge3-thumbnail-cpp

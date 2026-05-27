@@ -1,0 +1,17 @@
+Language: Cpp
+BasedOnStyle: Google
+IndentWidth: 4
+TabWidth: 4
+UseCRLF: true
+UseTab: Always
+BreakBeforeBraces: Attach
+BinPackArguments: true
+ColumnLimit: 0
+AllowShortIfStatementsOnASingleLine: true
+AllowShortBlocksOnASingleLine: true
+IndentCaseLabels: false
+SortIncludes: false
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+BreakConstructorInitializers: BeforeComma
+ConstructorInitializerAllOnOneLineOrOnePerLine: true

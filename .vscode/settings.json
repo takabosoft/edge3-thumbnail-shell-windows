@@ -1,0 +1,32 @@
+{
+    "cSpell.words": [
+        "FILEFLAGS",
+        "FILEFLAGSMASK",
+        "FILEOS",
+        "FILESUBTYPE",
+        "FILEVERSION",
+        "HBITMAP",
+        "HRESULT",
+        "ifdef",
+        "Inno",
+        "ISCC",
+        "NOAGGREGATION",
+        "phbmp",
+        "premul",
+        "PRODUCTVERSION",
+        "rclsid",
+        "REFCLSID",
+        "REFIID",
+        "riid",
+        "STBIR",
+        "Takabo",
+        "unpremul",
+        "VERSIONINFO",
+        "winget",
+        "winver",
+        "WTSAT"
+    ],
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}/build/debug",
+    ]
+}
