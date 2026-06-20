@@ -1,5 +1,5 @@
 #define MyAppName "Edge3 Thumbnail Provider"
-#define MyAppVersion "0.9.0"
+#define MyAppVersion "0.9.1"
 #define MyAppPublisher "Takabo Soft"
 #define MyAppId "TakaboSoft.Edge3ThumbnailProvider"
 
@@ -135,6 +135,7 @@ var
   LegacyShellExKey: string;
   LegacyClsidKey: string;
   ShellExKey: string;
+  SystemFileAssociationsShellExKey: string;
   ClsidKey: string;
   InprocKey: string;
 begin
@@ -144,6 +145,8 @@ begin
     'Software\Classes\CLSID\' + BracedGuid('B5197785-357B-483E-946C-7DD03D059B2E') + Chr(125);
   ShellExKey :=
     'Software\Classes\edg3file\ShellEx\' + BracedGuid('e357fccd-a995-4576-b01f-234630154e96');
+  SystemFileAssociationsShellExKey :=
+    'Software\Classes\SystemFileAssociations\.edg3\ShellEx\' + BracedGuid('e357fccd-a995-4576-b01f-234630154e96');
   ClsidKey :=
     'Software\Classes\CLSID\' + BracedGuid('B5197785-357B-483E-946C-7DD03D059B2E');
   InprocKey := ClsidKey + '\InprocServer32';
@@ -152,6 +155,9 @@ begin
   RegDeleteKeyIncludingSubkeys(HKLM64, LegacyClsidKey);
 
   if not RegWriteStringValue(HKLM64, ShellExKey, '', BracedGuid('B5197785-357B-483E-946C-7DD03D059B2E')) then
+    MsgBox(ExpandConstant('{cm:ShellExWriteFailed}'), mbError, MB_OK);
+
+  if not RegWriteStringValue(HKLM64, SystemFileAssociationsShellExKey, '', BracedGuid('B5197785-357B-483E-946C-7DD03D059B2E')) then
     MsgBox(ExpandConstant('{cm:ShellExWriteFailed}'), mbError, MB_OK);
 
   if not RegWriteStringValue(HKLM64, ClsidKey, '', 'Edg3 Thumbnail Provider') then
@@ -167,6 +173,7 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   ShellExKey: string;
+  SystemFileAssociationsShellExKey: string;
   ClsidKey: string;
 begin
   if CurUninstallStep <> usUninstall then
@@ -174,12 +181,15 @@ begin
 
   ShellExKey :=
     'Software\Classes\edg3file\ShellEx\' + BracedGuid('e357fccd-a995-4576-b01f-234630154e96');
+  SystemFileAssociationsShellExKey :=
+    'Software\Classes\SystemFileAssociations\.edg3\ShellEx\' + BracedGuid('e357fccd-a995-4576-b01f-234630154e96');
   ClsidKey :=
     'Software\Classes\CLSID\' + BracedGuid('B5197785-357B-483E-946C-7DD03D059B2E');
 
   RegDeleteKeyIncludingSubkeys(HKLM64, ClsidKey + '\InprocServer32');
   RegDeleteKeyIncludingSubkeys(HKLM64, ClsidKey);
   RegDeleteKeyIncludingSubkeys(HKLM64, ShellExKey);
+  RegDeleteKeyIncludingSubkeys(HKLM64, SystemFileAssociationsShellExKey);
   RegDeleteKeyIncludingSubkeys(HKLM64, ShellExKey + Chr(125));
   RegDeleteKeyIncludingSubkeys(HKLM64, ClsidKey + Chr(125));
 end;
