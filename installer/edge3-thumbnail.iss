@@ -1,5 +1,5 @@
 #define MyAppName "Edge3 Thumbnail Provider"
-#define MyAppVersion "0.9.1"
+#define MyAppVersion "0.9.2"
 #define MyAppPublisher "Takabo Soft"
 #define MyAppId "TakaboSoft.Edge3ThumbnailProvider"
 
