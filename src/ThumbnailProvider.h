@@ -119,7 +119,7 @@ public:
 				return E_FAIL;
 			}
 
-			premultiplyToDib(resized.data(), plan.dstW, plan.dstH, bits);
+			copyToDib(resized.data(), plan.dstW, plan.dstH, bits);
 
 			*phbmp = hbm;
 			*pdwAlpha = WTSAT_ARGB;
@@ -265,43 +265,16 @@ private:
 	}
 
 	/**
-	 * @brief Premulへ変換します。
-	 *
-	 * @param channel 元チャンネル値
-	 * @param alpha アルファ値
-	 * @return premultiply 後のチャンネル値
-	 */
-	static uint8_t premultiplyChannel(const uint8_t channel, const uint8_t alpha) {
-		return static_cast<uint8_t>((static_cast<unsigned int>(channel) * static_cast<unsigned int>(alpha) + 127U) / 255U);
-	}
-
-	/**
-	 * @brief BGRAのUnpremulバイト列をPremul ARGBのDIBへ書き込みます。
+	 * @brief BGRAのUnpremulバイト列をDIBへ書き込みます。
 	 *
 	 * @param src 入力 BGRA バッファ
 	 * @param width 幅
 	 * @param height 高さ
 	 * @param bits `CreateDIBSection` で得た書き込み先
 	 */
-	static void premultiplyToDib(const uint8_t* src, int width, int height, void* bits) {
-		auto* pixels = static_cast<uint32_t*>(bits);
-		const std::size_t pixelCount = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
-
-		for (std::size_t i = 0; i < pixelCount; ++i) {
-			const uint8_t b = src[i * 4 + 0];
-			const uint8_t g = src[i * 4 + 1];
-			const uint8_t r = src[i * 4 + 2];
-			const uint8_t a = src[i * 4 + 3];
-
-			const uint8_t pb = premultiplyChannel(b, a);
-			const uint8_t pg = premultiplyChannel(g, a);
-			const uint8_t pr = premultiplyChannel(r, a);
-
-			pixels[i] = (static_cast<uint32_t>(a) << 24) |
-						(static_cast<uint32_t>(pr) << 16) |
-						(static_cast<uint32_t>(pg) << 8) |
-						static_cast<uint32_t>(pb);
-		}
+	static void copyToDib(const uint8_t* src, int width, int height, void* bits) {
+		const std::size_t byteCount = static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4;
+		std::memcpy(bits, src, byteCount);
 	}
 
 	~ThumbnailProvider() {

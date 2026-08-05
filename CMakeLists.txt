@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(edge3-thumbnail-shell-windows VERSION 0.9.2 LANGUAGES CXX)
+project(edge3-thumbnail-shell-windows VERSION 0.9.3 LANGUAGES CXX)
 
 # C++設定
 set(CMAKE_CXX_STANDARD 23)

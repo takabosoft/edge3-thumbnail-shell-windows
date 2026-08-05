@@ -1,5 +1,5 @@
 #define MyAppName "Edge3 Thumbnail Provider"
-#define MyAppVersion "0.9.2"
+#define MyAppVersion "0.9.3"
 #define MyAppPublisher "Takabo Soft"
 #define MyAppId "TakaboSoft.Edge3ThumbnailProvider"
 
@@ -54,6 +54,7 @@ Source: "VC_redist.x64.exe"; Flags: dontcopy
 
 [Registry]
 Root: HKLM64; Subkey: "Software\Classes\.edg3"; ValueType: string; ValueName: ""; ValueData: "edg3file"; Flags: uninsdeletekeyifempty
+Root: HKLM64; Subkey: "Software\Classes\.edg3"; ValueType: string; ValueName: "PerceivedType"; ValueData: "image"; Flags: uninsdeletevalue
 
 [Code]
 function BracedGuid(const GuidText: string): string;
