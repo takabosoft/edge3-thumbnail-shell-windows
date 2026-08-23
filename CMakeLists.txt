@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(edge3-thumbnail-shell-windows VERSION 0.9.3 LANGUAGES CXX)
+project(edge3-thumbnail-shell-windows VERSION 0.9.4 LANGUAGES CXX)
 
 # C++設定
 set(CMAKE_CXX_STANDARD 23)
@@ -81,4 +81,32 @@ else()
         -Wextra
         -Wpedantic
     )
+endif()
+
+include(CTest)
+
+if (BUILD_TESTING)
+    add_executable(edge3-thumbnail-shell-tests
+        tests/ThumbnailResizerTest.cpp
+        src/third_party/std_image_resize2.cpp
+    )
+
+    target_include_directories(edge3-thumbnail-shell-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/external/stb
+    )
+
+    target_link_libraries(edge3-thumbnail-shell-tests PRIVATE
+        edge3-thumbnail-cpp
+    )
+
+    add_custom_command(
+        TARGET edge3-thumbnail-shell-tests POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_CURRENT_SOURCE_DIR}/external/edge3-thumbnail-cpp/tests/data/sample_ratio.edg3
+                $<TARGET_FILE_DIR:edge3-thumbnail-shell-tests>/sample_ratio.edg3
+        COMMENT "Copying thumbnail test data next to edge3-thumbnail-shell-tests.exe"
+    )
+
+    add_test(NAME edge3-thumbnail-shell-tests COMMAND edge3-thumbnail-shell-tests)
 endif()

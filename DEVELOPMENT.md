@@ -30,6 +30,26 @@ cmake --preset clang-release
 cmake --build build/release
 ```
 
+## 単体テスト
+
+CTestで、アスペクト比を適用したリサイズプランと`sample_ratio.edg3`の読み込みを検証します。
+
+### Debug
+
+```ps
+cmake --preset clang-debug
+cmake --build build/debug
+ctest --test-dir build/debug --output-on-failure
+```
+
+### Release
+
+```ps
+cmake --preset clang-release
+cmake --build build/release
+ctest --test-dir build/release --output-on-failure
+```
+
 ## Installer
 
 ReleaseビルドのDLLを用意したあと、Inno Setupでインストーラーを作成します。

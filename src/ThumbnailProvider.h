@@ -4,15 +4,13 @@
 #include <thumbcache.h>
 #include <propsys.h>
 #include <cstdint>
-#include <algorithm>
 #include <cstring>
 #include <istream>
-#include <vector>
 
 #include <edge3/core/Edge3Exception.h>
 #include <edge3/thumbnail/Thumbnailer.h>
 #include "IStreamBuf.h"
-#include <stb_image_resize2.h>
+#include "ThumbnailResizer.h"
 
 extern LONG g_cDllRef;
 
@@ -73,9 +71,10 @@ public:
 	 * @brief ストリームからサムネイルを生成して `HBITMAP` として返します。
 	 *
 	 * サイズ決定ルールは次の通りです。
+	 * - ドットアスペクト比を適用した最終出力サイズの長辺を、要求サイズ`cx`以内に収めます。
 	 * - サムネイルが等倍保存されている場合は、要求サイズ`cx`に収まる最大の整数倍まで拡大します。
 	 * - 要求サイズが元サムネイルより小さい場合は、等倍保存かどうかに関係なく線形縮小します。
-	 * - 拡大しない場合は、元のサムネイルサイズをそのまま使います。
+	 * - 拡大しない場合は、ドットアスペクト比を適用したサムネイルサイズを使います。
 	 *
 	 * @param cx 要求サムネイルサイズ
 	 * @param phbmp 生成した `HBITMAP` の受け取り先
@@ -95,8 +94,8 @@ public:
 
 		try {
 			auto thumbnail = loadThumbnail(stream_);
-			auto plan = makeResizePlan(thumbnail, static_cast<int>(cx));
-			auto resized = resizeThumbnail(thumbnail, plan);
+			auto plan = edge3::thumbnail_shell::makeThumbnailResizePlan(thumbnail, static_cast<int>(cx));
+			auto resized = edge3::thumbnail_shell::resizeThumbnail(thumbnail, plan);
 
 			BITMAPINFO bmi{};
 			bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
@@ -130,14 +129,6 @@ public:
 	}
 
 private:
-	/** 出力先サイズと拡大方針をまとめた内部計画 */
-	struct ResizePlan {
-		int dstW = 0;
-		int dstH = 0;
-		bool upscale = false;
-		int integerScale = 1;
-	};
-
 	/**
 	 * @brief `IStream`からEdge3のサムネイルを抽出します。
 	 *
@@ -148,120 +139,6 @@ private:
 		IStreamBuf streamBuf(stream);
 		std::istream iss(&streamBuf);
 		return edge3::thumbnail::extract(iss);
-	}
-
-	/**
-	 * @brief 要求サイズとサムネイルの保存状態からリサイズ方針を決定します。
-	 *
-	 * @param thumbnail 抽出済みサムネイル
-	 * @param cx 要求サイズ
-	 * @return リサイズ計画
-	 */
-	static ResizePlan makeResizePlan(const edge3::thumbnail::ThumbnailImage& thumbnail, int cx) {
-		const int srcW = thumbnail.bitmap.width();
-		const int srcH = thumbnail.bitmap.height();
-		const int maxSrc = std::max(srcW, srcH);
-		const bool sameSizeSaved = thumbnail.originalSize.cx == srcW && thumbnail.originalSize.cy == srcH;
-
-		if (sameSizeSaved && cx > maxSrc) {
-			const int scale = cx / maxSrc;
-			if (scale >= 2) {
-				return ResizePlan{
-					.dstW = srcW * scale,
-					.dstH = srcH * scale,
-					.upscale = true,
-					.integerScale = scale,
-				};
-			}
-		}
-
-		if (cx < maxSrc) {
-			const double scale = static_cast<double>(cx) / static_cast<double>(maxSrc);
-			return ResizePlan{
-				.dstW = std::max(1, static_cast<int>(srcW * scale)),
-				.dstH = std::max(1, static_cast<int>(srcH * scale)),
-				.upscale = false,
-				.integerScale = 1,
-			};
-		}
-
-		return ResizePlan{
-			.dstW = srcW,
-			.dstH = srcH,
-			.upscale = false,
-			.integerScale = 1,
-		};
-	}
-
-	/**
-	 * @brief 必要に応じて整数倍拡大または線形縮小を行い、BGRAバイト列を返します。
-	 *
-	 * @param thumbnail 抽出済みサムネイル
-	 * @param plan リサイズ計画
-	 * @return リサイズ後のBGRAバイト列
-	 */
-	static std::vector<uint8_t> resizeThumbnail(const edge3::thumbnail::ThumbnailImage& thumbnail, const ResizePlan& plan) {
-		const int srcW = thumbnail.bitmap.width();
-		const int srcH = thumbnail.bitmap.height();
-		const uint8_t* src = reinterpret_cast<const uint8_t*>(thumbnail.bitmap.pixelAddress(0, 0));
-		const std::size_t dstBytes = static_cast<std::size_t>(plan.dstW) * static_cast<std::size_t>(plan.dstH) * 4;
-
-		if (plan.dstW == srcW && plan.dstH == srcH) {
-			return std::vector<uint8_t>(src, src + static_cast<std::ptrdiff_t>(static_cast<std::size_t>(srcW) * static_cast<std::size_t>(srcH) * 4));
-		}
-
-		std::vector<uint8_t> dst(dstBytes);
-		if (plan.upscale) {
-			nearestNeighborUpscale(src, srcW, srcH, plan.integerScale, dst);
-			return dst;
-		}
-
-		auto* resized = stbir_resize_uint8_linear(
-			src,
-			srcW,
-			srcH,
-			0,
-			dst.data(),
-			plan.dstW,
-			plan.dstH,
-			0,
-			STBIR_BGRA);
-
-		if (resized == nullptr) {
-			throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::Unknown);
-		}
-
-		return dst;
-	}
-
-	/**
-	 * @brief BGRAピクセル列を整数倍のニアレストネイバーで拡大します。
-	 *
-	 * @param src 入力 BGRA バッファ
-	 * @param srcW 入力幅
-	 * @param srcH 入力高さ
-	 * @param scale 整数拡大倍率
-	 * @param dst 出力バッファ
-	 */
-	static void nearestNeighborUpscale(const uint8_t* src, int srcW, int srcH, int scale, std::vector<uint8_t>& dst) {
-		const int dstW = srcW * scale;
-		const int dstH = srcH * scale;
-		const std::size_t dstRowBytes = static_cast<std::size_t>(dstW) * 4;
-		const std::size_t srcRowBytes = static_cast<std::size_t>(srcW) * 4;
-
-		for (int y = 0; y < dstH; ++y) {
-			const uint8_t* srcRow = src + static_cast<std::size_t>(y / scale) * srcRowBytes;
-			uint8_t* dstRow = dst.data() + static_cast<std::size_t>(y) * dstRowBytes;
-
-			for (int x = 0; x < dstW; ++x) {
-				const uint8_t* srcPixel = srcRow + static_cast<std::size_t>(x / scale) * 4;
-				uint8_t* dstPixel = dstRow + static_cast<std::size_t>(x) * 4;
-				dstPixel[0] = srcPixel[0];
-				dstPixel[1] = srcPixel[1];
-				dstPixel[2] = srcPixel[2];
-				dstPixel[3] = srcPixel[3];
-			}
-		}
 	}
 
 	/**
