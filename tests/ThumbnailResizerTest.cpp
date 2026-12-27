@@ -7,10 +7,10 @@
 
 namespace {
 
-edge3::thumbnail::ThumbnailImage makeThumbnail(const int width, const int height, const edge3::core::PixelAspectRatio ratio) {
-	edge3::thumbnail::ThumbnailImage thumbnail;
+edge3thumbnail::ThumbnailImage makeThumbnail(const int width, const int height, const edge3thumbnail::PixelAspectRatio ratio) {
+	edge3thumbnail::ThumbnailImage thumbnail;
 	thumbnail.bitmap.create(width, height, true);
-	thumbnail.originalSize = edge3::core::Size{width, height};
+	thumbnail.originalSize = edge3thumbnail::Size{width, height};
 	thumbnail.pixelAspectRatio = ratio;
 	return thumbnail;
 }
@@ -33,8 +33,8 @@ void testExtractedPixelAspectRatio(const std::filesystem::path& samplePath) {
 		throw std::runtime_error("failed to open sample_ratio.edg3");
 	}
 
-	const auto thumbnail = edge3::thumbnail::extract(file);
-	if (thumbnail.originalSize.cx != 32 || thumbnail.originalSize.cy != 16 || thumbnail.pixelAspectRatio != edge3::core::PixelAspectRatio{.width = 1, .height = 2}) {
+	const auto thumbnail = edge3thumbnail::extract(file);
+	if (thumbnail.originalSize.cx != 32 || thumbnail.originalSize.cy != 16 || thumbnail.pixelAspectRatio != edge3thumbnail::PixelAspectRatio{.width = 1, .height = 2}) {
 		throw std::runtime_error("unexpected extracted thumbnail metadata");
 	}
 	assertPlan(edge3::thumbnail_shell::makeThumbnailResizePlan(thumbnail, 32), 32, 32, true, 1, 2);

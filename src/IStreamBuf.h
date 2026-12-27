@@ -7,7 +7,7 @@
 #include <streambuf>
 #include <vector>
 
-#include <edge3/core/Edge3Exception.h>
+#include <edge3thumbnail/core/Edge3Exception.h>
 
 /**
  * @brief `IStream`を`std::streambuf`として扱うための最小ラッパーです。
@@ -123,7 +123,7 @@ private:
 		move.QuadPart = target;
 
 		if (FAILED(stream_->Seek(move, STREAM_SEEK_SET, nullptr))) {
-			throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::StreamSeekError);
+			throw edge3thumbnail::Edge3Exception(edge3thumbnail::Edge3Exception::ErrorCode::StreamSeekError);
 		}
 
 		bufferStart_ = target;
@@ -142,7 +142,7 @@ private:
 		LARGE_INTEGER zero{};
 		ULARGE_INTEGER endPos{};
 		if (FAILED(stream_->Seek(zero, STREAM_SEEK_END, &endPos))) {
-			throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::StreamSeekError);
+			throw edge3thumbnail::Edge3Exception(edge3thumbnail::Edge3Exception::ErrorCode::StreamSeekError);
 		}
 		return static_cast<std::streamoff>(endPos.QuadPart);
 	}
@@ -155,7 +155,7 @@ private:
 
 		ULONG readBytes = 0;
 		if (FAILED(stream_->Read(buffer_.data(), static_cast<ULONG>(buffer_.size()), &readBytes))) {
-			throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::StreamReadError);
+			throw edge3thumbnail::Edge3Exception(edge3thumbnail::Edge3Exception::ErrorCode::StreamReadError);
 		}
 
 		if (readBytes == 0) {

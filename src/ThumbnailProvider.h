@@ -7,8 +7,8 @@
 #include <cstring>
 #include <istream>
 
-#include <edge3/core/Edge3Exception.h>
-#include <edge3/thumbnail/Thumbnailer.h>
+#include <edge3thumbnail/core/Edge3Exception.h>
+#include <edge3thumbnail/thumbnail/Thumbnailer.h>
 #include "IStreamBuf.h"
 #include "ThumbnailResizer.h"
 
@@ -135,10 +135,10 @@ private:
 	 * @param stream Edge3ファイルを指すストリーム
 	 * @return 抽出済みサムネイル
 	 */
-	static edge3::thumbnail::ThumbnailImage loadThumbnail(IStream* stream) {
+	static edge3thumbnail::ThumbnailImage loadThumbnail(IStream* stream) {
 		IStreamBuf streamBuf(stream);
 		std::istream iss(&streamBuf);
-		return edge3::thumbnail::extract(iss);
+		return edge3thumbnail::extract(iss);
 	}
 
 	/**

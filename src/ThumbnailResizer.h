@@ -6,8 +6,8 @@
 #include <limits>
 #include <vector>
 
-#include <edge3/core/Edge3Exception.h>
-#include <edge3/thumbnail/Thumbnailer.h>
+#include <edge3thumbnail/core/Edge3Exception.h>
+#include <edge3thumbnail/thumbnail/Thumbnailer.h>
 #include <stb_image_resize2.h>
 
 namespace edge3::thumbnail_shell {
@@ -26,7 +26,7 @@ namespace detail {
 /** 32bitの出力先サイズへ安全に変換します。 */
 [[nodiscard]] inline int checkedDimension(const int64_t value) {
 	if (value <= 0 || value > std::numeric_limits<int>::max()) {
-		throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::InvalidCanvasSizeError);
+		throw edge3thumbnail::Edge3Exception(edge3thumbnail::Edge3Exception::ErrorCode::InvalidCanvasSizeError);
 	}
 	return static_cast<int>(value);
 }
@@ -45,9 +45,9 @@ namespace detail {
 }  // namespace detail
 
 /** アスペクト比適用後の表示サイズを基準に、リサイズ計画を作成します。 */
-[[nodiscard]] inline ThumbnailResizePlan makeThumbnailResizePlan(const edge3::thumbnail::ThumbnailImage& thumbnail, const int cx) {
+[[nodiscard]] inline ThumbnailResizePlan makeThumbnailResizePlan(const edge3thumbnail::ThumbnailImage& thumbnail, const int cx) {
 	if (cx <= 0 || !thumbnail.pixelAspectRatio.isValid()) {
-		throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::InvalidCanvasSizeError);
+		throw edge3thumbnail::Edge3Exception(edge3thumbnail::Edge3Exception::ErrorCode::InvalidCanvasSizeError);
 	}
 
 	const int srcW = thumbnail.bitmap.width();
@@ -77,7 +77,7 @@ namespace detail {
 		}
 	}
 
-	if (ratio == edge3::core::PixelAspectRatio{}) {
+	if (ratio == edge3thumbnail::PixelAspectRatio{}) {
 		return ThumbnailResizePlan{
 			.dstW = srcW,
 			.dstH = srcH,
@@ -88,7 +88,7 @@ namespace detail {
 }
 
 /** リサイズ計画に従い、BGRAピクセル列を生成します。 */
-[[nodiscard]] inline std::vector<uint8_t> resizeThumbnail(const edge3::thumbnail::ThumbnailImage& thumbnail, const ThumbnailResizePlan& plan) {
+[[nodiscard]] inline std::vector<uint8_t> resizeThumbnail(const edge3thumbnail::ThumbnailImage& thumbnail, const ThumbnailResizePlan& plan) {
 	const int srcW = thumbnail.bitmap.width();
 	const int srcH = thumbnail.bitmap.height();
 	const uint8_t* src = reinterpret_cast<const uint8_t*>(thumbnail.bitmap.pixelAddress(0, 0));
@@ -118,7 +118,7 @@ namespace detail {
 	}
 
 	if (stbir_resize_uint8_linear(src, srcW, srcH, 0, dst.data(), plan.dstW, plan.dstH, 0, STBIR_BGRA) == nullptr) {
-		throw edge3::core::Edge3Exception(edge3::core::Edge3Exception::ErrorCode::Unknown);
+		throw edge3thumbnail::Edge3Exception(edge3thumbnail::Edge3Exception::ErrorCode::Unknown);
 	}
 
 	return dst;
